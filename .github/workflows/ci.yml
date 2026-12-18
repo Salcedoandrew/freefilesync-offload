@@ -6,11 +6,18 @@ on:
   pull_request:
     branches: [main]
 
+# Least-privilege GITHUB_TOKEN: brew installs and build scripts run in
+# this job and must not be able to write to the repo.
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Install dependencies
         run: brew install llvm wxwidgets glib pkg-config openssl curl libssh2 libidn2

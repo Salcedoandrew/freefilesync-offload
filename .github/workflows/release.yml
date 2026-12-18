@@ -19,8 +19,10 @@ on:
     tags: ['v*']
   workflow_dispatch:
 
+# Read-only by default; only the release job (which creates the GitHub
+# release) gets contents: write, at job level below.
 permissions:
-  contents: write
+  contents: read
 
 # One release at a time: a tag push and a green CI run naming the same version
 # must not race to create the same release.
@@ -45,8 +47,9 @@ jobs:
       tag: ${{ steps.resolve.outputs.tag }}
       should_release: ${{ steps.resolve.outputs.should_release }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          persist-credentials: false
           ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
 
       - name: Resolve version and check for an existing release
@@ -78,12 +81,15 @@ jobs:
           fi
 
   release:
+    permissions:
+      contents: write # creates the tag/release and uploads assets
     needs: gate
     if: needs.gate.outputs.should_release == 'true'
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          persist-credentials: false
           ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
           # Full history: the next step walks back to find the commit that
           # introduced this version.
