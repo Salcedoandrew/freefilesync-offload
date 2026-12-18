@@ -9,3 +9,7 @@ FreeFileSync/Source/offload/mac/clickdriver
 *.o
 *.d
 .DS_Store
+
+# Local secrets: never commit env files (token audit 2026-12)
+.env*
+!.env.example
